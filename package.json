@@ -1,0 +1,12 @@
+{
+  "name": "mobile-emergency-cloud",
+  "version": "1.0.0",
+  "description": "سایت کاتالوگ مشتری (حالت مشتری + QR) برای اورژانس موبایل",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
