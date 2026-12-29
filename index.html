@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>کاتالوگ آنلاین | اورژانس موبایل</title>
+  <style>
+    :root { --bg: #0A0A0C; --s1: #14161C; --s2: #1C2029; --ink: #F3F5F8; --muted: #94A3B8; --accent: #E85D04; --ok: #10B981; --bad: #F43F5E; --warn: #F59E0B; }
+    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 84px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(10,10,12,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 12px 14px; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.05rem; }
+    .brand small { color: var(--muted); font-size: 0.72rem; }
+    .search { width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: var(--s2); color: var(--ink); outline: none; font-size: 0.86rem; }
+    .search:focus { border-color: var(--accent); }
+    .cats { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 4px; scrollbar-width: none; }
+    .chip { border: 1px solid rgba(255,255,255,0.1); background: var(--s1); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; white-space: nowrap; cursor: pointer; font-weight: 700; }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px 14px; }
+    .card { background: var(--s1); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .thumb { height: 140px; background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 2.4rem; position: relative; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { position: absolute; top: 8px; right: 8px; font-size: 0.65rem; padding: 3px 8px; border-radius: 999px; background: rgba(10,10,12,0.85); font-weight: 700; }
+    .body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .name { font-size: 0.84rem; font-weight: 700; line-height: 1.4; }
+    .note { font-size: 0.7rem; color: var(--muted); }
+    .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .price { color: var(--accent); font-weight: 900; font-size: 0.92rem; }
+    .btn-add { border: none; background: rgba(232,93,4,0.18); color: var(--accent); border-radius: 999px; padding: 5px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 12px; left: 12px; right: 12px; background: var(--accent); color: #fff; border-radius: 999px; padding: 12px 18px; display: none; align-items: center; justify-content: space-between; box-shadow: 0 12px 30px rgba(232,93,4,0.45); cursor: pointer; font-weight: 800; z-index: 30; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; justify-content: center; z-index: 40; }
+    .modal { width: 100%; max-width: 480px; background: var(--s1); border-radius: 20px 20px 0 0; padding: 18px; border-top: 1px solid rgba(255,255,255,0.12); max-height: 85vh; overflow-y: auto; }
+    .inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: var(--s2); color: var(--ink); margin-top: 6px; }
+    .btn-pri { width: 100%; border: none; background: var(--accent); color: #fff; border-radius: 12px; padding: 12px; font-weight: 800; margin-top: 12px; cursor: pointer; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div>
+        <h1 id="shop-name">اورژانس موبایل</h1>
+        <small id="shop-sub">کاتالوگ آنلاین فروشگاه</small>
+      </div>
+      <a id="shop-phone" href="#" style="color:var(--accent);text-decoration:none;font-size:0.78rem;font-weight:700;" dir="ltr"></a>
+    </div>
+    <input id="q" class="search" type="search" placeholder="جستجوی کالا..." oninput="render()" />
+  </header>
+
+  <div id="cats" class="cats"></div>
+  <div id="grid" class="grid"></div>
+  <div id="cart-bar" class="cart-bar" onclick="openCart()">
+    <span id="cart-info">0 کالا</span>
+    <span>مشاهده لیست من ←</span>
+  </div>
+
+  <div id="modal-bg" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">🛒 لیست انتخابی شما</h3>
+      <div id="cart-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="cart-total" style="margin-top:10px;font-weight:900;color:var(--accent);"></div>
+      <input id="c-name" class="inp" placeholder="نام شما (اختیاری)" />
+      <input id="c-phone" class="inp" dir="ltr" placeholder="شماره تماس (اختیاری)" />
+      <button class="btn-pri" onclick="submitOrder()">ثبت درخواست سفارش</button>
+    </div>
+  </div>
+
+  <script>
+    let data = { shop: {}, categories: [], products: [] };
+    let activeCat = 'all';
+    const cart = new Map();
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+
+    async function load() {
+      try {
+        const r = await fetch('./catalog.json?t=' + Date.now());
+        if (r.ok) data = await r.json();
+        else throw new Error('no static catalog');
+      } catch {
+        const r = await fetch('/api/catalog');
+        data = await r.json();
+      }
+      if (data.shop?.accent) document.documentElement.style.setProperty('--accent', data.shop.accent);
+      document.getElementById('shop-name').textContent = data.shop?.name || 'اورژانس موبایل';
+      document.getElementById('shop-sub').textContent = data.shop?.subtitle || 'کاتالوگ آنلاین';
+      const ph = document.getElementById('shop-phone');
+      if (data.shop?.phone) { ph.textContent = data.shop.phone; ph.href = 'tel:' + data.shop.phone; }
+      renderCats();
+      render();
+    }
+
+    function renderCats() {
+      const el = document.getElementById('cats');
+      el.innerHTML = `<button class="chip ${activeCat==='all'?'active':''}" onclick="activeCat='all';renderCats();render()">همه (${data.products.length})</button>` +
+        (data.categories || []).map(c => `<button class="chip ${activeCat===c.id?'active':''}" onclick="activeCat='${c.id}';renderCats();render()">${c.emoji||'📦'} ${c.name}</button>`).join('');
+    }
+
+    function render() {
+      const q = (document.getElementById('q').value || '').trim().toLowerCase();
+      const list = (data.products || []).filter(p => {
+        if (activeCat !== 'all' && p.categoryId !== activeCat) return false;
+        if (q && !(p.name + ' ' + (p.notes || '')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const g = document.getElementById('grid');
+      if (!list.length) { g.innerHTML = `<div class="empty" style="grid-column:1/-1;">کالایی یافت نشد.</div>`; return; }
+      g.innerHTML = list.map(p => {
+        const cat = (data.categories || []).find(c => c.id === p.categoryId);
+        const st = p.stock === 'out_of_stock' ? '<span class="badge" style="color:var(--bad);">ناموجود</span>' : (p.pinned ? '<span class="badge" style="color:var(--warn);">★ ویژه</span>' : '');
+        return `<div class="card">
+          <div class="thumb">${p.image ? `<img src="${p.image}" loading="lazy" />` : (cat?.emoji || '📦')}${st}</div>
+          <div class="body">
+            <div class="name">${p.name}</div>
+            ${p.notes ? `<div class="note">${p.notes}</div>` : ''}
+            <div class="foot">
+              <div class="price" dir="ltr">${fmt(p.salePrice)}</div>
+              <button class="btn-add" onclick="addCart('${p.id}')">+ انتخاب</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addCart(id) {
+      cart.set(id, (cart.get(id) || 0) + 1);
+      syncCartBar();
+    }
+
+    function syncCartBar() {
+      let qty = 0, sum = 0;
+      cart.forEach((q, id) => {
+        const p = data.products.find(x => x.id === id);
+        if (p) { qty += q; sum += p.salePrice * q; }
+      });
+      const bar = document.getElementById('cart-bar');
+      bar.style.display = qty > 0 ? 'flex' : 'none';
+      document.getElementById('cart-info').textContent = `${qty} کالا · ${fmt(sum)} تومان`;
+    }
+
+    function openCart() {
+      const listEl = document.getElementById('cart-list');
+      let sum = 0;
+      listEl.innerHTML = '';
+      cart.forEach((q, id) => {
+        const p = data.products.find(x => x.id === id);
+        if (!p) return;
+        sum += p.salePrice * q;
+        listEl.innerHTML += `<div style="display:flex;justify-content:space-between;background:var(--s2);padding:8px 10px;border-radius:10px;font-size:0.82rem;"><span>${p.name} × ${q}</span><strong dir="ltr">${fmt(p.salePrice * q)}</strong></div>`;
+      });
+      document.getElementById('cart-total').textContent = `جمع کل: ${fmt(sum)} تومان`;
+      document.getElementById('modal-bg').style.display = 'flex';
+    }
+
+    async function submitOrder() {
+      const items = [];
+      let total = 0;
+      cart.forEach((q, id) => {
+        const p = data.products.find(x => x.id === id);
+        if (p) { items.push({ id: p.id, name: p.name, qty: q, price: p.salePrice }); total += p.salePrice * q; }
+      });
+      const cName = document.getElementById('c-name').value.trim();
+      const cPhone = document.getElementById('c-phone').value.trim();
+      try {
+        const r = await fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customerName: cName, phone: cPhone, items, total })
+        });
+        if (!r.ok) throw new Error('static');
+        const j = await r.json();
+        if (j.ok) {
+          alert('درخواست شما ثبت شد ✓');
+          cart.clear();
+          syncCartBar();
+          document.getElementById('modal-bg').style.display = 'none';
+          return;
+        }
+      } catch {
+        const lines = [
+          'سفارش جدید از کاتالوگ آنلاین ' + (data.shop?.name || 'اورژانس موبایل'),
+          cName ? 'نام: ' + cName : '',
+          cPhone ? 'تماس: ' + cPhone : '',
+          ...items.map(i => `• ${i.name} × ${i.qty} = ${fmt(i.price * i.qty)} تومان`),
+          `جمع کل: ${fmt(total)} تومان`
+        ].filter(Boolean).join('\n');
+        try { await navigator.clipboard.writeText(lines); } catch {}
+        alert('لیست سفارش شما کپی شد ✓\nمی‌توانید برای فروشگاه ارسال کنید:\n\n' + lines);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
